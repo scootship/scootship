@@ -1,3 +1,3 @@
-module github.com/jamiesun/scootship
+module github.com/scootship/scootship
 
 go 1.26

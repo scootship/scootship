@@ -10,7 +10,7 @@ package store
 import (
 	"errors"
 
-	"github.com/jamiesun/scootship/internal/protocol"
+	"github.com/scootship/scootship/internal/protocol"
 )
 
 // Sentinel errors returned by EnqueueJob so callers (the dashboard create form,

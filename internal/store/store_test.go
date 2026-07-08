@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/jamiesun/scootship/internal/protocol"
+	"github.com/scootship/scootship/internal/protocol"
 )
 
 func sampleStatus() protocol.StatusBody {

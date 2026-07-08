@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jamiesun/scootship/internal/operators"
-	"github.com/jamiesun/scootship/internal/version"
+	"github.com/scootship/scootship/internal/operators"
+	"github.com/scootship/scootship/internal/version"
 )
 
 type ctxKey int

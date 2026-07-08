@@ -20,7 +20,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jamiesun/scootship/internal/protocol"
+	"github.com/scootship/scootship/internal/protocol"
 )
 
 // Options configures a simulated node.

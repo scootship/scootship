@@ -5,7 +5,7 @@ import (
 	"net/netip"
 	"testing"
 
-	"github.com/jamiesun/scootship/internal/config"
+	"github.com/scootship/scootship/internal/config"
 )
 
 func mustPrefixes(t *testing.T, cidrs ...string) []netip.Prefix {

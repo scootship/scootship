@@ -7,7 +7,7 @@
 
 ## 项目概述
 
-Scootship 是为 [Scoot](https://github.com/jamiesun/scoot) 车队设计的**管理中心（management center）**。
+Scootship 是为 [Scoot](https://github.com/scootship/scoot) 车队设计的**管理中心（management center）**。
 
 Scoot 本身是一个纯 Zig 编写、本地优先、单二进制的 AI agent 守护进程 / CLI：它把一个目标或定时任务变成可审计的系统级动作（shell、文件、搜索、HTTP），全程留下 JSONL 审计痕迹，且默认拒绝危险操作。今天每一个 Scoot 实例都是一座孤岛，要观察或下发任务只能逐台 SSH。
 

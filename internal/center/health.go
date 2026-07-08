@@ -3,8 +3,8 @@ package center
 import (
 	"fmt"
 
-	"github.com/jamiesun/scootship/internal/protocol"
-	"github.com/jamiesun/scootship/internal/store"
+	"github.com/scootship/scootship/internal/protocol"
+	"github.com/scootship/scootship/internal/store"
 )
 
 type healthSignal struct {

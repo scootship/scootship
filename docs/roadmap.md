@@ -10,7 +10,7 @@
 
 ## Overview
 
-Scootship is the **management center** designed for a fleet of [Scoot](https://github.com/jamiesun/scoot) agents.
+Scootship is the **management center** designed for a fleet of [Scoot](https://github.com/scootship/scoot) agents.
 
 Scoot itself is a pure-Zig, local-first, single-binary AI agent daemon / CLI: it turns a goal or
 scheduled task into auditable system-level actions (shell, files, search, HTTP), leaving a JSONL

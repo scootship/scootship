@@ -24,7 +24,7 @@
 
 ## 一句话定位
 
-scootship 是面向 [Scoot](https://github.com/jamiesun/scoot) agent 车队的**管理中心**。它实现冻结的
+scootship 是面向 [Scoot](https://github.com/scootship/scoot) agent 车队的**管理中心**。它实现冻结的
 `scoot-edge` v1 契约的**中心（服务端）侧**（见 Scoot 的 `docs/EDGE.md`）：通过 HTTP 摄入 append-only
 遥测，并从单个 Go 二进制提供嵌入式 admin dashboard。阶段二中心侧派发核心已存在，包括按能力门禁的
 操作员派发创建；任务控制（取消/重试）尚未构建。

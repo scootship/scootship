@@ -77,7 +77,7 @@ jobs:
         run: |
           mkdir -p build
           go build -trimpath \
-            -ldflags "-s -w -X github.com/jamiesun/scootship/internal/version.Version=${{ steps.version.outputs.version }}" \
+            -ldflags "-s -w -X github.com/scootship/scootship/internal/version.Version=${{ steps.version.outputs.version }}" \
             -o "build/scootship${{ matrix.ext }}" \
             ./cmd/scootship
 

@@ -11,7 +11,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/jamiesun/scootship/internal/protocol"
+	"github.com/scootship/scootship/internal/protocol"
 )
 
 const (

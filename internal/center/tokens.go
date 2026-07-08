@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/jamiesun/scootship/internal/tokens"
+	"github.com/scootship/scootship/internal/tokens"
 )
 
 const managedTokenMinLength = 16

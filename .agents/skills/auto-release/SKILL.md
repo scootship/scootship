@@ -5,7 +5,7 @@ description: Cut a new scootship release end-to-end. Use when asked to "release"
 
 # Auto Release
 
-Cut a new release for **jamiesun/scootship** without version drift. The version is
+Cut a new release for **scootship/scootship** without version drift. The version is
 computed from changes since the last tag, written to the local source of truth,
 landed through a normal PR, then frozen by a `vX.Y.Z` tag. The tag triggers
 `.github/workflows/release.yml`, which builds cross-platform single-binary
@@ -16,7 +16,7 @@ archives and publishes a GitHub release.
 - **Source version for normal builds:** `internal/version/version.go` →
   `var Version = "X.Y.Z"`.
 - **Release builds override it from the tag:** the Release workflow runs Go with
-  `-ldflags "-X github.com/jamiesun/scootship/internal/version.Version=${TAG#v}"`.
+  `-ldflags "-X github.com/scootship/scootship/internal/version.Version=${TAG#v}"`.
 - Therefore a release = (1) bump `internal/version/version.go` on `main`, then
   (2) push a matching `vX.Y.Z` tag. Keep them equal.
 
