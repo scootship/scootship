@@ -5,7 +5,7 @@ root_dir=".mdbook"
 en_src="$root_dir/en/src"
 zh_root="$root_dir/zh-CN"
 zh_src="$zh_root/src"
-repo_url="https://github.com/jamiesun/scootship/blob/main"
+repo_url="https://github.com/scootship/scootship/blob/main"
 
 rm -rf "$root_dir"
 mkdir -p "$en_src/assets" "$zh_src/assets" "$zh_root/theme"
@@ -29,7 +29,7 @@ create-missing = false
 default-theme = "coal"
 preferred-dark-theme = "coal"
 site-url = "/scootship/zh-CN/"
-git-repository-url = "https://github.com/jamiesun/scootship"
+git-repository-url = "https://github.com/scootship/scootship"
 additional-css = ["theme/language-switch.css"]
 additional-js = ["theme/language-switch.js"]
 no-section-label = true

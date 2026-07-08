@@ -6,7 +6,7 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/jamiesun/scootship/internal/protocol"
+	"github.com/scootship/scootship/internal/protocol"
 )
 
 // telemetryAck is the center's reply. The cursor is the durably-stored audit

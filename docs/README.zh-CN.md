@@ -4,11 +4,11 @@
 
 [English](../README.md) | **简体中文**
 
-**一个面向 [Scoot](https://github.com/jamiesun/scoot) agent 车队的管理中心。**
+**一个面向 [Scoot](https://github.com/scootship/scoot) agent 车队的管理中心。**
 
 Scoot 是一个本地优先、单二进制的 AI agent，运行在你的机器上，并把每一个动作记进 JSONL 审计痕迹。
 今天每个 Scoot 安装都是一座孤岛。`scootship` 就是 Scoot 项目
-[`docs/EDGE.md`](https://github.com/jamiesun/scoot/blob/main/docs/EDGE.md) 指向的那个**管理中心**：
+[`docs/EDGE.md`](https://github.com/scootship/scoot/blob/main/docs/EDGE.md) 指向的那个**管理中心**：
 一个单一的 Go 二进制，通过 `scoot-edge` 协议摄入 append-only 的车队遥测，并提供一个嵌入式 admin
 dashboard，让你在一个地方观测整支车队。
 

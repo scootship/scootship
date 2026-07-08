@@ -26,7 +26,7 @@ RUN set -eu; \
     version="${VERSION:-0.1.0-dev}"; \
     CGO_ENABLED=0 GOOS="${TARGETOS}" GOARCH="${TARGETARCH}" GOARM="${goarm}" \
       go build -trimpath \
-        -ldflags "-s -w -X github.com/jamiesun/scootship/internal/version.Version=${version}" \
+        -ldflags "-s -w -X github.com/scootship/scootship/internal/version.Version=${version}" \
         -o /out/scootship \
         ./cmd/scootship
 RUN mkdir -p /out/data

@@ -18,11 +18,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/jamiesun/scootship/internal/center"
-	"github.com/jamiesun/scootship/internal/config"
-	"github.com/jamiesun/scootship/internal/operators"
-	"github.com/jamiesun/scootship/internal/store"
-	"github.com/jamiesun/scootship/internal/tokens"
+	"github.com/scootship/scootship/internal/center"
+	"github.com/scootship/scootship/internal/config"
+	"github.com/scootship/scootship/internal/operators"
+	"github.com/scootship/scootship/internal/store"
+	"github.com/scootship/scootship/internal/tokens"
 )
 
 func TestRunServesDirectTLS(t *testing.T) {

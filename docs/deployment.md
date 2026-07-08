@@ -132,8 +132,8 @@ For direct HTTPS, replace `SCOOTSHIP_BEHIND_TLS_PROXY=1` with `SCOOTSHIP_TLS_CER
 Release tags publish multi-arch Linux images to GHCR. Docker tags omit the leading Git tag `v`:
 
 ```sh
-docker pull ghcr.io/jamiesun/scootship:X.Y.Z
-docker pull ghcr.io/jamiesun/scootship:X.Y.Z-alpine
+docker pull ghcr.io/scootship/scootship:X.Y.Z
+docker pull ghcr.io/scootship/scootship:X.Y.Z-alpine
 ```
 
 The image defaults to `scootship serve`, listens on `:8080`, stores state in `/data`, and runs as a
@@ -156,7 +156,7 @@ docker run -d --name scootship \
   -v scootship-data:/data \
   -v /etc/scootship/node-tokens.json:/run/secrets/node-tokens.json:ro \
   --env-file /etc/scootship/scootship.container.env \
-  ghcr.io/jamiesun/scootship:X.Y.Z
+  ghcr.io/scootship/scootship:X.Y.Z
 ```
 
 For direct HTTPS, also mount the certificate and key as read-only files and set

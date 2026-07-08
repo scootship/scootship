@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/jamiesun/scootship/internal/version"
+	"github.com/scootship/scootship/internal/version"
 )
 
 type settingsRow struct {

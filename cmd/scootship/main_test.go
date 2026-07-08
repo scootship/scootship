@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/jamiesun/scootship/internal/config"
-	"github.com/jamiesun/scootship/internal/tokens"
+	"github.com/scootship/scootship/internal/config"
+	"github.com/scootship/scootship/internal/tokens"
 )
 
 func TestValidateServeConfigTransport(t *testing.T) {

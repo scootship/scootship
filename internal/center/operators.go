@@ -4,7 +4,7 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/jamiesun/scootship/internal/operators"
+	"github.com/scootship/scootship/internal/operators"
 )
 
 type formMessage struct {

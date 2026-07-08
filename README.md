@@ -4,11 +4,11 @@
 
 **English** | [简体中文](docs/README.zh-CN.md)
 
-**A management center for a fleet of [Scoot](https://github.com/jamiesun/scoot) agents.**
+**A management center for a fleet of [Scoot](https://github.com/scootship/scoot) agents.**
 
 Scoot is a local-first, single-binary AI agent that runs on your machines and keeps every
 action in a JSONL audit trail. Today each Scoot install is an island. `scootship` is the
-**management center** that the Scoot project's [`docs/EDGE.md`](https://github.com/jamiesun/scoot/blob/main/docs/EDGE.md)
+**management center** that the Scoot project's [`docs/EDGE.md`](https://github.com/scootship/scoot/blob/main/docs/EDGE.md)
 points to: a single Go binary that ingests append-only fleet telemetry over the `scoot-edge`
 protocol and serves an embedded admin dashboard so you can observe the whole fleet from one place.
 
@@ -99,7 +99,7 @@ make ci          # fmt-check + vet + test + build
 - Pushing a `vX.Y.Z` tag triggers `.github/workflows/release.yml`, which injects the tag
   into `internal/version.Version`, cross-compiles single-binary archives for Linux, macOS,
   and Windows, publishes checksums with the GitHub release, and publishes multi-arch Linux
-  Docker images to GHCR as `ghcr.io/jamiesun/scootship:X.Y.Z` plus `latest` tags.
+  Docker images to GHCR as `ghcr.io/scootship/scootship:X.Y.Z` plus `latest` tags.
 - Project-local agent skills live in `.agents/skills`: `auto-release` for controlled release
   orchestration and `project-audit` for scored whole-repo health reports.
 

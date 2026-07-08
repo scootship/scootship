@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jamiesun/scootship/internal/operators"
-	"github.com/jamiesun/scootship/internal/store"
-	"github.com/jamiesun/scootship/internal/version"
+	"github.com/scootship/scootship/internal/operators"
+	"github.com/scootship/scootship/internal/store"
+	"github.com/scootship/scootship/internal/version"
 )
 
 type basePage struct {

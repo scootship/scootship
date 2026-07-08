@@ -123,8 +123,8 @@ curl -fsS http://127.0.0.1:8080/healthz
 发布 tag 会向 GHCR 发布多架构 Linux 镜像。Docker tag 不带 Git tag 前缀 `v`：
 
 ```sh
-docker pull ghcr.io/jamiesun/scootship:X.Y.Z
-docker pull ghcr.io/jamiesun/scootship:X.Y.Z-alpine
+docker pull ghcr.io/scootship/scootship:X.Y.Z
+docker pull ghcr.io/scootship/scootship:X.Y.Z-alpine
 ```
 
 镜像默认执行 `scootship serve`，监听 `:8080`，把状态写到 `/data`，并以非 root 用户运行。它保留
@@ -147,7 +147,7 @@ docker run -d --name scootship \
   -v scootship-data:/data \
   -v /etc/scootship/node-tokens.json:/run/secrets/node-tokens.json:ro \
   --env-file /etc/scootship/scootship.container.env \
-  ghcr.io/jamiesun/scootship:X.Y.Z
+  ghcr.io/scootship/scootship:X.Y.Z
 ```
 
 若使用直连 HTTPS，还要把证书和私钥以只读方式挂载进容器，并将 `SCOOTSHIP_TLS_CERT` /

@@ -27,7 +27,7 @@ behavior, configuration, or scope must update the matching section in the Englis
 
 ## One-line positioning
 
-scootship is the **management center** for a fleet of [Scoot](https://github.com/jamiesun/scoot)
+scootship is the **management center** for a fleet of [Scoot](https://github.com/scootship/scoot)
 agents. It implements the **center (server) side** of the frozen `scoot-edge` v1 contract
 (see Scoot's `docs/EDGE.md`): it ingests append-only telemetry over HTTP and serves an embedded
 admin dashboard from a single Go binary. Phase 2 center-side dispatch core is present, including
