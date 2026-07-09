@@ -259,3 +259,42 @@ Scoot 已发布无人值守一次性钳制（`scoot --unattended -e "<goal>"`）
 - **入站面是安全的。** 所有边缘端点使用生产安全传输且必须携带有效的每节点令牌；令牌可被单独轮换或吊销而不影响全队；密钥不出现在二进制、仓库、日志或审计中。
 - **交付是单文件的。** 构建产物是一个内嵌前端资源的 Go 二进制，拷贝即可运行，启动不依赖外部前端进程或 Node 工具链。
 - **派发可端到端追溯。** 任一中心派发的作业都能通过 `session_id` 串联到对应 Scoot 实例的运行审计，回答「谁、把什么、以什么策略、派给了谁、结果如何」。
+
+## 验收矩阵（业务能力覆盖矩阵）
+
+> 覆盖底线（**硬性规定 —— MUST 级，不得降级为建议**）：
+>
+> 1. 每个一级功能至少有一条 Happy Path 的 E2E 验证。
+> 2. 每个高风险功能至少覆盖一条失败路径。
+> 3. 每个涉及权限的功能至少验证两种角色（如有无对应能力、本节点与他节点令牌、未登录与已登录）。
+> 4. 每个会修改系统状态的操作至少验证一次失败后的恢复或回滚。
+> 5. 每次新增一级业务功能，必须在同一次变更中同步新增对应 E2E 并在本矩阵登记一行；下线功能时移除对应行。
+>
+> 矩阵只约束「哪些能力必须被验证到什么程度」，不规定测试框架、目录结构或实现写法。在本项目中，
+> 「E2E」指跨越真实 HTTP/CLI 边界的服务级测试（`internal/center` 里驱动完整服务的 `httptest`
+> 测试和 `internal/center/server_run_test.go` 的真实监听传输测试都算；纯单元覆盖不算）。证据必须
+> 指向真实存在的测试；缺失的验证如实标 `❌ 缺口`，禁止粉饰。
+
+风险级别说明：**高** = 涉及鉴权/权限、外部输入、派发权力、传输安全或持久状态；**中** = 可能丢失或
+歪曲数据；**低** = 只读便利功能。证据路径均相对仓库根目录。
+
+| 一级功能 | 风险级别 | 涉及权限 | 修改状态 | Happy Path E2E | 失败路径 | 权限角色覆盖 | 失败恢复/回滚 | 证据（测试路径/用例） |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 协议契约模块（`internal/protocol`） | 中 | 否 | 否 | ✅ | ✅ 未知主版本被拒绝 | 不适用（纯编解码） | 不适用（无状态） | `internal/protocol/protocol_test.go`（`TestEnvelopeValidate`、`TestEnvelopeIgnoresUnknownFields`）；经 HTTP 全链路由 `internal/center/center_test.go:TestTelemetryFlow` 验证 |
+| 遥测摄入与幂等审计存储 | 高 | 是（每节点令牌） | 是 | ✅ | ✅ 非法批次绝不改动 store | ✅ 有效令牌 vs 缺失/他节点令牌 | ✅ 启动重放重建状态 | `internal/center/center_test.go`（`TestTelemetryFlow`、`TestTelemetryFailureModesDoNotMutateStore`、`TestTelemetryAuth`）；`internal/store/store_test.go`（`TestIngestAuditIsIdempotent`、`TestReplayRebuildsState`） |
+| 审计保留窗口与 gap 可见性 | 中 | 是（仪表盘登录） | 是 | ✅ | ✅ 超限产生显式 `audit_gap` | ✅ 未登录 vs 已登录 | ✅ gap 经重放仍在 | `internal/store/store_test.go`（`TestAuditRetentionGapIsExplicit`、`TestReplayRebuildsAuditRetentionGap`）；`internal/center/center_test.go`（`TestDashboardAuditLifecycleGapVisible`、`TestDashboardRequiresLogin`） |
+| 运行审计时间线 | 低 | 是（仪表盘登录） | 否 | ✅ | 不适用（只读视图；输入失败归摄入行） | ✅ 未登录 vs 已登录 | 不适用（只读） | `internal/center/center_test.go`（`TestDashboardRunAuditTimelineVisible`、`TestDashboardRequiresLogin`）；`internal/store/store_test.go:TestAuditTimelinesGroupRetainedEventsByRun` |
+| 只读健康信号 | 低 | 是（仪表盘登录） | 否 | ✅ | 不适用（只读视图） | ✅ 未登录 vs 已登录 | 不适用（只读） | `internal/center/center_test.go`（`TestDashboardReadOnlyHealthSignalsVisible`、`TestDashboardRequiresLogin`） |
+| 车队观测仪表盘（总览 + 节点详情） | 中 | 是（仪表盘登录） | 否 | ✅ 心跳 → 摄入 → 可见 | 不适用（只读视图） | ✅ 未登录 vs 已登录 | 不适用（只读） | `internal/center/center_test.go`（`TestTelemetryFlow`、`TestDashboardRequiresLogin`、`TestDashboardLanguageSwitch`） |
+| 仪表盘登录与操作员治理 | 高 | 是 | 是 | ✅ | ✅ 错误凭据、按 IP 锁定、缺 CSRF | ✅ 有无 `operators:manage` | ✅ 操作员状态跨重载持久 | `internal/center/center_test.go`（`TestOperatorManagementFlow`、`TestLoginRejectsBadCredentials`、`TestLoginLockout`、`TestDashboardPostRequiresCSRF`、`TestOperatorCapabilitiesGateAdminSurfaces`）；`internal/operators/operators_test.go:TestPersistsOperators` |
+| 节点令牌鉴权与生命周期 | 高 | 是 | 是 | ✅ 创建/轮换/吊销，密钥只显示一次 | ✅ 清单绝不泄漏密钥；重复密钥被拒 | ✅ 有无 `tokens:manage`；本节点 vs 他节点 `node_id` | ✅ 托管状态跨重载持久 | `internal/center/center_test.go`（`TestTokenLifecycleFlowRevealsGeneratedSecretsOnlyOnce`、`TestTokenInventoryDoesNotExposeSecrets`、`TestOperatorCapabilitiesGateAdminSurfaces`）；`internal/tokens/tokens_test.go`（`TestRegistryAuthenticatesPerNodeToken`、`TestManagedLifecycleRejectsDuplicateTokenForAnotherNode`、`TestManagedLifecyclePersistsPrivateState`） |
+| CLI serve 与传输边界 | 高 | 否（进程级配置） | 否 | ✅ 直接 TLS、dev HTTP、可信代理 HTTP | ✅ 默认明文 HTTP fail-closed | 不适用（进程级无角色） | 不适用（启动即中止，不产生状态变更） | `internal/center/server_run_test.go`（`TestRunServesDirectTLS`、`TestRunServesPlainHTTPOnlyForExplicitModes`）；`cmd/scootship/main_test.go:TestValidateServeConfigTransport` |
+| 派发队列与节点绑定 lease（E2 中心核心） | 高 | 是（每节点令牌） | 是 | ✅ 已持久任务被其节点领取 | ✅ 节点不匹配、能力不匹配、非法查询 | ✅ 本节点 vs 他节点令牌 | ✅ 任务经重放重建 | `internal/center/center_test.go`（`TestLeaseReturnsQueuedNodeBoundJob`、`TestLeaseRejectsNodeMismatch`、`TestLeaseRejectsInvalidQuery`、`TestTelemetryJobEventUpdatesDispatchLifecycle`）；`internal/store/store_test.go`（`TestDispatchQueueLeasesNodeBoundJobs`、`TestDispatchQueueRejectsCapabilityMismatch`、`TestDispatchReplayRebuildsJobs`） |
+| 操作员派发创建 | 高 | 是 | 是 | ✅ 创建成功且策略只降不升 | ✅ 未知节点被拒、队列上限生效、缺 CSRF | ✅ 有无 `dispatch:manage` | ✅ 排队任务经重放重建 | `internal/center/center_test.go`（`TestDispatchCreateSucceedsAndClampsPolicy`、`TestDispatchCreateRejectsUnknownNode`、`TestDispatchCreateRequiresCSRF`、`TestDispatchCreateRequiresCapability`）；`internal/store/store_test.go`（`TestEnqueueJobDispatchQueueFull`、`TestDispatchReplayRebuildsJobs`） |
+| 只读派发审计视图 | 中 | 是（仪表盘登录） | 否 | ✅ | ✅ 变更尝试被拒绝 | ✅ 未登录 vs 已登录 | 不适用（只读） | `internal/center/center_test.go`（`TestDispatchDashboardReadOnlyAuditView`、`TestAPIDispatchIsReadOnly`、`TestDashboardRequiresLogin`） |
+| Mock edge 装置（`cmd/scootship mock-edge`） | 低 | 不适用（开发工具） | 否（只经正常摄入影响中心状态） | ❌ 缺口 | 不适用 | 不适用 | 不适用 | 没有自动化 E2E 驱动真实 `mock-edge` CLI 对接运行中的中心；目前只有快速开始的手动路径 |
+
+缺口说明（每个 `❌ 缺口` 的最低期望）：
+
+- **Mock edge 装置：** 补一条冒烟 E2E，用 `scootship mock-edge`（或直接用 `internal/mockedge`）
+  对接 dev 模式中心，并断言节点出现在注册表中。补齐之前，快速开始的手动路径是唯一验证。
