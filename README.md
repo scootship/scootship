@@ -202,6 +202,12 @@ Read [`AGENT.md`](AGENT.md) (engineering handbook) and [`docs/roadmap.md`](docs/
 (intent and hard boundaries) before making changes. For production operation, read
 [`docs/deployment.md`](docs/deployment.md). Run `make ci` before pushing.
 
+**Acceptance matrix (hard rule):** every level-1 capability is tracked in the
+[Capability Coverage Matrix](docs/roadmap.md#acceptance-matrix-capability-coverage-matrix) —
+each one needs a Happy Path E2E, high-risk ones a failure path, permission-gated ones two roles,
+state-mutating ones a post-failure recovery check, and any **new** level-1 capability must land
+with its E2E and matrix row in the same change.
+
 ## License
 
 [MIT](LICENSE) — matching the Scoot ecosystem.

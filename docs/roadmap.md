@@ -437,3 +437,49 @@ taken seriously" after the E1 maturity baseline is in place.
 - **Dispatch is end-to-end traceable.** Any job the center dispatches can be strung back to the
   corresponding Scoot instance's run audit via `session_id`, answering "who, what, under what
   policy, to whom, and with what result".
+
+## Acceptance matrix (Capability Coverage Matrix)
+
+> Coverage floor (**hard rules — MUST, never downgraded to suggestions**):
+>
+> 1. Every level-1 capability has at least one Happy Path E2E verification.
+> 2. Every high-risk capability covers at least one failure path.
+> 3. Every permission-gated capability verifies at least two roles (e.g. with/without the
+>    capability, own node vs. another node's token, anonymous vs. signed-in).
+> 4. Every operation that mutates system state verifies recovery or rollback after a failure at
+>    least once.
+> 5. Every new level-1 business capability MUST land with a corresponding E2E and a new row in
+>    this matrix in the same change; removing a capability removes its row.
+>
+> The matrix constrains *what must be verified to what depth*, never the test framework,
+> directory layout, or implementation style. In this project, "E2E" means a service-level test
+> that crosses the real HTTP/CLI boundary (the `httptest`-driven full-server tests in
+> `internal/center` and the real-listener transport tests in `internal/center/server_run_test.go`
+> qualify; pure unit coverage does not). Evidence must point at tests that actually exist — a
+> missing verification is recorded as `❌ gap`, never papered over.
+
+Risk legend: **High** = touches auth/permissions, external input, dispatch power, transport
+security, or durable state; **Medium** = can lose or misrepresent data; **Low** = read-only
+convenience. All evidence paths are relative to the repo root.
+
+| Level-1 capability | Risk | Permission-gated | Mutates state | Happy Path E2E | Failure path | Role coverage | Recovery/rollback | Evidence (test path / case) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Protocol contract module (`internal/protocol`) | Medium | No | No | ✅ | ✅ unknown major version rejected | N/A (pure codec) | N/A (no state) | `internal/protocol/protocol_test.go` (`TestEnvelopeValidate`, `TestEnvelopeIgnoresUnknownFields`); exercised over HTTP by `internal/center/center_test.go:TestTelemetryFlow` |
+| Telemetry ingest & idempotent audit storage | High | Yes (per-node token) | Yes | ✅ | ✅ invalid batches never mutate store | ✅ valid token vs. missing/wrong-node token | ✅ startup replay rebuilds state | `internal/center/center_test.go` (`TestTelemetryFlow`, `TestTelemetryFailureModesDoNotMutateStore`, `TestTelemetryAuth`); `internal/store/store_test.go` (`TestIngestAuditIsIdempotent`, `TestReplayRebuildsState`) |
+| Audit retention window & gap visibility | Medium | Yes (dashboard login) | Yes | ✅ | ✅ overflow surfaces explicit `audit_gap` | ✅ anonymous vs. signed-in | ✅ gap survives replay | `internal/store/store_test.go` (`TestAuditRetentionGapIsExplicit`, `TestReplayRebuildsAuditRetentionGap`); `internal/center/center_test.go` (`TestDashboardAuditLifecycleGapVisible`, `TestDashboardRequiresLogin`) |
+| Run audit timeline | Low | Yes (dashboard login) | No | ✅ | N/A (read-only view; ingest row owns input failures) | ✅ anonymous vs. signed-in | N/A (read-only) | `internal/center/center_test.go` (`TestDashboardRunAuditTimelineVisible`, `TestDashboardRequiresLogin`); `internal/store/store_test.go:TestAuditTimelinesGroupRetainedEventsByRun` |
+| Read-only health signals | Low | Yes (dashboard login) | No | ✅ | N/A (read-only view) | ✅ anonymous vs. signed-in | N/A (read-only) | `internal/center/center_test.go` (`TestDashboardReadOnlyHealthSignalsVisible`, `TestDashboardRequiresLogin`) |
+| Fleet observation dashboard (overview + node detail) | Medium | Yes (dashboard login) | No | ✅ heartbeat → ingest → visible | N/A (read-only view) | ✅ anonymous vs. signed-in | N/A (read-only) | `internal/center/center_test.go` (`TestTelemetryFlow`, `TestDashboardRequiresLogin`, `TestDashboardLanguageSwitch`) |
+| Dashboard login & operator governance | High | Yes | Yes | ✅ | ✅ bad credentials, per-IP lockout, missing CSRF | ✅ with vs. without `operators:manage` | ✅ operators persist across store reload | `internal/center/center_test.go` (`TestOperatorManagementFlow`, `TestLoginRejectsBadCredentials`, `TestLoginLockout`, `TestDashboardPostRequiresCSRF`, `TestOperatorCapabilitiesGateAdminSurfaces`); `internal/operators/operators_test.go:TestPersistsOperators` |
+| Node token auth & lifecycle | High | Yes | Yes | ✅ create/rotate/revoke, secret shown once | ✅ inventory never leaks secrets; duplicate secret rejected | ✅ with vs. without `tokens:manage`; own vs. other `node_id` | ✅ managed state persists across reload | `internal/center/center_test.go` (`TestTokenLifecycleFlowRevealsGeneratedSecretsOnlyOnce`, `TestTokenInventoryDoesNotExposeSecrets`, `TestOperatorCapabilitiesGateAdminSurfaces`); `internal/tokens/tokens_test.go` (`TestRegistryAuthenticatesPerNodeToken`, `TestManagedLifecycleRejectsDuplicateTokenForAnotherNode`, `TestManagedLifecyclePersistsPrivateState`) |
+| CLI serve & transport boundary | High | No (process-level config) | No | ✅ direct TLS, dev HTTP, trusted-proxy HTTP | ✅ default plain HTTP fails closed | N/A (no roles at process level) | N/A (startup aborts before any state change) | `internal/center/server_run_test.go` (`TestRunServesDirectTLS`, `TestRunServesPlainHTTPOnlyForExplicitModes`); `cmd/scootship/main_test.go:TestValidateServeConfigTransport` |
+| Dispatch queue & node-bound lease (E2 center core) | High | Yes (per-node token) | Yes | ✅ persisted job leased by its node | ✅ node mismatch, capability miss, invalid query | ✅ own node vs. another node's token | ✅ jobs rebuilt from replay | `internal/center/center_test.go` (`TestLeaseReturnsQueuedNodeBoundJob`, `TestLeaseRejectsNodeMismatch`, `TestLeaseRejectsInvalidQuery`, `TestTelemetryJobEventUpdatesDispatchLifecycle`); `internal/store/store_test.go` (`TestDispatchQueueLeasesNodeBoundJobs`, `TestDispatchQueueRejectsCapabilityMismatch`, `TestDispatchReplayRebuildsJobs`) |
+| Operator dispatch creation | High | Yes | Yes | ✅ create succeeds, policy clamped down | ✅ unknown node rejected, queue cap enforced, missing CSRF | ✅ with vs. without `dispatch:manage` | ✅ queued jobs rebuilt from replay | `internal/center/center_test.go` (`TestDispatchCreateSucceedsAndClampsPolicy`, `TestDispatchCreateRejectsUnknownNode`, `TestDispatchCreateRequiresCSRF`, `TestDispatchCreateRequiresCapability`); `internal/store/store_test.go` (`TestEnqueueJobDispatchQueueFull`, `TestDispatchReplayRebuildsJobs`) |
+| Read-only dispatch audit view | Medium | Yes (dashboard login) | No | ✅ | ✅ mutation attempts rejected | ✅ anonymous vs. signed-in | N/A (read-only) | `internal/center/center_test.go` (`TestDispatchDashboardReadOnlyAuditView`, `TestAPIDispatchIsReadOnly`, `TestDashboardRequiresLogin`) |
+| Mock edge harness (`cmd/scootship mock-edge`) | Low | N/A (dev tooling) | No (center state only via normal ingest) | ❌ gap | N/A | N/A | N/A | No automated E2E drives the real `mock-edge` CLI against a running center; the path is only exercised manually via the quick start |
+
+Gap notes (minimum expectation for every `❌ gap`):
+
+- **Mock edge harness:** add one smoke E2E that runs `scootship mock-edge` (or `internal/mockedge`
+  directly) against a dev-mode center and asserts the node turns up in the registry. Until then the
+  quick-start manual path is the only verification.

@@ -184,6 +184,11 @@ scootship 只说这份契约；它不依赖任何 Scoot 内部实现。
 [`roadmap.zh-CN.md`](roadmap.zh-CN.md)（意图与硬边界）。生产运维请阅读
 [`deployment.zh-CN.md`](deployment.zh-CN.md)。推送前运行 `make ci`。
 
+**验收矩阵（硬性规定）：** 每个一级功能都登记在
+[roadmap.zh-CN.md 的「验收矩阵（业务能力覆盖矩阵）」](roadmap.zh-CN.md) 中 —— 每个一级功能要有
+Happy Path E2E，高风险功能要覆盖失败路径，涉及权限的功能要验证两种角色，会修改状态的操作要验证
+失败后的恢复，且**新增**一级功能必须在同一次变更中带上对应 E2E 与矩阵行。
+
 ## 许可
 
 [MIT](../LICENSE) —— 与 Scoot 生态保持一致。
